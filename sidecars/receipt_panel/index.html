@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>agy-receipt</title>
+  <link rel="icon" href="./assets/logo.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./panel.js"></script>
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <div class="brand"><img src="./assets/logo.svg" width="30" height="30" alt=""><h1>agy-receipt</h1></div>
+      <div class="controls">
+        <div class="segments" id="themes" role="group" aria-label="Theme">
+          <button data-theme="konbini" aria-pressed="true">Konbini</button><button data-theme="journal" aria-pressed="false">Journal</button><button data-theme="midnight" aria-pressed="false">Midnight</button>
+        </div>
+        <div class="segments" id="ranges" role="group" aria-label="Time range">
+          <button data-range="today" aria-pressed="true">Today</button><button data-range="7d" aria-pressed="false">7D</button><button data-range="30d" aria-pressed="false">30D</button><button data-range="session" aria-pressed="false">Session</button>
+        </div>
+        <div class="selects">
+          <label><span id="yearLabel"></span><select id="year"></select></label>
+          <label><span id="tipLabel"></span><select id="tip"></select></label>
+        </div>
+        <div class="identity">
+          <div class="segments" id="languages" role="group" aria-label="Language">
+            <button data-lang="en" lang="en" aria-pressed="true">EN</button>
+            <button data-lang="zh" lang="zh-Hans" aria-pressed="false">中文</button>
+            <button data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+          </div>
+          <input id="owner" type="text" placeholder="Name / @handle" maxlength="24" aria-label="Your name" autocomplete="off">
+        </div>
+        <div class="options">
+          <button id="character" aria-pressed="true">Gemini-chan</button>
+          <button id="privacy" aria-pressed="true">Hide project names</button>
+          <button id="credit" aria-pressed="false">Credit</button>
+          <button id="covered" aria-pressed="false">Covered by subscription</button>
+        </div>
+        <details id="help"><summary></summary><div></div></details>
+        <div class="actions">
+          <button id="save" disabled>Save image</button>
+          <button id="copy" disabled>Copy image</button>
+          <button id="refresh">Refresh</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <p id="status" role="status">Reading local usage…</p>
+    <canvas id="receipt" role="img" hidden></canvas>
+    <details id="summary" hidden><summary>Text version</summary><div id="transcript"></div></details>
+    <p id="projects" hidden></p>
+  </main>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
