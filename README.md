@@ -1,5 +1,7 @@
 # Token Mart
 
+[English](locales/en.md) · [简体中文](locales/zh.md) · [繁體中文](locales/zh-Hant.md) · [日本語](locales/ja.md) · [한국어](locales/ko.md) · [Español](locales/es.md) · [Português (Brasil)](locales/pt-BR.md)
+
 Ask for a token receipt directly in chat. Print a **Konbini** receipt, tape a page into your **Journal**, or clock out with a **Midnight** ticket.
 
 | Konbini · EN | Journal · 中文 | Midnight · 日本語 |
@@ -8,7 +10,7 @@ Ask for a token receipt directly in chat. Print a **Konbini** receipt, tape a pa
 
 These three examples use the same simulated data.
 
-[Download token-mart v4.5 (ZIP)](https://github.com/OrangeOrcaDraws/token-mart/releases/download/v4.5/token-mart-v4.5.zip)
+[Download token-mart v4.6 (ZIP)](https://github.com/OrangeOrcaDraws/token-mart/releases/download/v4.6/token-mart-v4.6.zip)
 
 ## Make a receipt in chat
 
@@ -69,7 +71,7 @@ Active days count distinct local dates. Sessions count distinct root conversatio
 
 **Fun tip** starts off. Pick a percentage, head pat, coffee, day off, extra tokens or an explicit no-tip response. Nothing is charged or added to the estimate. Gemini picks a local line from the same snapshot for the panel, PNG and text. Changing the theme keeps the line.
 
-Switch between **EN**, **中文**, and **日本語** to localize the panel, card, and text version. Enter a **Name / @handle** (up to 24 characters) to sign your card. The panel stores the name in your browser's local storage. For an anonymous card, leave the field blank. The **Credit** button adds a small agy-receipt footer and is off by default.
+Switch between the seven languages above to localize the panel, card, and text version. Enter a **Name / @handle** (up to 24 characters) to sign your card. The panel stores the name in your browser's local storage. For an anonymous card, leave the field blank. The **Credit** button adds a small agy-receipt footer and is off by default.
 
 The PNG is 880 px wide. In the desktop WebView, copying failed and the save notice did not prove that a file was written. Use the chat renderer above.
 

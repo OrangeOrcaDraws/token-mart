@@ -17,12 +17,12 @@ const switches='audit menu no-comment summary full covered html-only help'.split
 const {values:v}=parseArgs({options:Object.fromEntries([...strings,...switches].map(k=>[k,{type:strings.includes(k)?'string':'boolean'}]))});
 if(v.menu){
  const {menu}=await import('./menu.mjs');
- console.log(menu[pick(v.lang||'en',['zh','en','ja'])]);
+ console.log(menu[pick(v.lang||'en',Object.keys(menu))]);
  process.exit();
 }
 if(v['no-comment'] && v.comment)throw Error('Choose either --comment or --no-comment');
 if(v.help){
- console.log('node scripts/receipt.mjs --source '+sources.join('|')+' --range today|7d|30d|session|ytd|YYYY --lang en|zh|ja --theme konbini|journal|midnight --cashier auto|Gemini|GPT|Claude|DeepSeek|off --tip '+tips.slice(1).join('|')+' --name NAME --comment LINE --no-comment --menu --audit --rates JSON --as-of ISO_TIMESTAMP --full --covered --summary --html-only --out FOLDER');
+ console.log('node scripts/receipt.mjs --source '+sources.join('|')+' --range today|7d|30d|session|ytd|YYYY --lang en|zh|zh-Hant|ja|ko|es|pt-BR --theme konbini|journal|midnight --cashier auto|Gemini|GPT|Claude|DeepSeek|off --tip '+tips.slice(1).join('|')+' --name NAME --comment LINE --no-comment --menu --audit --rates JSON --as-of ISO_TIMESTAMP --full --covered --summary --html-only --out FOLDER');
  process.exit();
 }
 function pick(value,choices) {
@@ -31,12 +31,12 @@ function pick(value,choices) {
 }
 const source=pick(v.source,sources);
 const range=v.range||'today';
-const lang=pick(v.lang||'en',['en','zh','ja']);
+const lang=pick(v.lang||'en',['en','zh','zh-Hant','ja','ko','es','pt-BR']);
 const theme=pick(v.theme||'konbini',['konbini','journal','midnight']);
 const tip=pick(v.tip||'',tips);
 const cashier=pick(v.cashier||'auto',['auto','Gemini','GPT','Claude','DeepSeek','off']);
 const comment=v.comment?.replace(/\s+/g,' ').trim();
-if(comment && [...comment].length>(lang==='en'?54:26))throw Error('Shorten the cashier line');
+if(comment && [...comment].length>(['en','es','pt-BR'].includes(lang)?54:26))throw Error('Shorten the cashier line');
 const now = v['as-of'] ? Date.parse(v['as-of']) : Date.now();
 if(!Number.isFinite(now)||now>Date.now())throw Error('Invalid cutoff');
 const temporary=v.rates ? parseRates(v.rates) : new Map();
@@ -81,10 +81,10 @@ const image=settings.character?'data:image/png;base64,'+read('assets/'+(characte
 const code=['copy','checkout','card'].map(name=>read('sidecars/receipt_panel/'+name+'.mjs')
  .replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n');
 const json=obj=>JSON.stringify(obj).replaceAll('<','\\u003c');
-const html=`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+const html=`<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
 <title>Token Mart</title><style>body{background:#ddd;text-align:center}canvas{width:min(100%,440px)}a{display:block;padding:12px}</style>
-<a download="${source}-${range}.png">${({en:'Save PNG',zh:'保存图片',ja:'画像を保存'})[lang]}</a><canvas></canvas>
+<a download="${source}-${range}.png">${({'zh-Hant':'儲存圖片',ko:'PNG 저장',es:'Guardar PNG','pt-BR':'Salvar PNG',en:'Save PNG',zh:'保存图片',ja:'画像を保存'})[lang]}</a><canvas></canvas>
 <script>'use strict';
 ${code}
 const canvas=document.querySelector('canvas'),pic=new Image();

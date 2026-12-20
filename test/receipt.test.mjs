@@ -93,9 +93,13 @@ test('all themes keep card and text output in the selected language', () => {
           assert.ok(output.includes(common[lang].otherModel));
           assert.ok(output.includes(awards[awardKey][lang].stamp));
           for (const other of Object.keys(common).filter((key) => key !== lang)) {
-            assert.ok(!output.includes(themes[theme][other].title));
-            assert.ok(!output.includes(common[other].character));
-            assert.ok(!output.includes(awards[awardKey][other].comment));
+            // Brand names and short strings can be shared by several locales.
+            if (!themes[theme][lang].title.includes(themes[theme][other].title))
+              assert.ok(!output.includes(themes[theme][other].title));
+            if (!common[lang].character.includes(common[other].character))
+              assert.ok(!output.includes(common[other].character));
+            if (awards[awardKey][lang].comment !== awards[awardKey][other].comment)
+              assert.ok(!output.includes(awards[awardKey][other].comment));
           }
           assert.doesNotMatch(output, /orange\s+orca|@OrangeOrcaDraws|model #1533|antigravity-model-1533/i);
           if (lang === 'en') assert.doesNotMatch(output, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u);
@@ -254,3 +258,20 @@ test('both views rank cumulative estimated USD before rounding, never token volu
  assert.equal(compact.cost,full.cost);
  assert.equal(d.annual.topModel,'GPT 999');
 });
+
+test('all seven menus, panels and printable themes include localized fields',async()=>{
+  const {menu}=await import('../scripts/menu.mjs')
+  const html=readFileSync(new URL('../sidecars/receipt_panel/index.html',import.meta.url),'utf8')
+  const data=aggregateReceipt([sample()],{now,range:'ytd'})
+  for(const lang of ['en','zh','zh-Hant','ja','ko','es','pt-BR']){
+    assert.ok(html.includes('data-lang="'+lang+'"'))
+    assert.ok(menu[lang].includes('⑤'))
+    for(const key of Object.keys(common.en))assert.ok(common[lang][key],key)
+    for(const theme of Object.keys(themes)){
+      for(const key of Object.keys(themes[theme].en))assert.ok(themes[theme][lang][key],key)
+      const settings={lang,theme,character:true,covered:true,tip:'coffee'}
+      assert.doesNotMatch(receiptText(data,settings).join(' '),/undefined|NaN/)
+      assert.ok(canvasText(data,settings).includes(labels[lang].choices[5]))
+    }
+  }
+})

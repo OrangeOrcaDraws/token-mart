@@ -34,7 +34,7 @@ avatar.decode().then(() => {
 function render() {
   const ui = common[options.lang];
   document.documentElement.dataset.theme = options.theme;
-  document.documentElement.lang = { en: 'en', zh: 'zh-Hans', ja: 'ja' }[options.lang];
+  document.documentElement.lang = options.lang === 'zh' ? 'zh-Hans' : options.lang;
   document.title = ui.appName;
   byId('owner').placeholder = ui.ownerPlaceholder;
   byId('owner').title = ui.ownerHint;
@@ -66,7 +66,7 @@ function render() {
   const l = labels[options.lang];
   byId('yearLabel').textContent = l.year;
   byId('tipLabel').textContent = l.tip;
-  byId('help').firstElementChild.textContent = { en:'About tips and estimates', zh:'小费和估价说明', ja:'チップと概算について' }[options.lang];
+  byId('help').firstElementChild.textContent = { 'zh-Hant':'小費和估價說明',ko:'팁과 추정액 안내',es:'Propinas y estimaciones','pt-BR':'Gorjetas e estimativas',en:'About tips and estimates', zh:'小费和估价说明', ja:'チップと概算について' }[options.lang];
   byId('help').lastElementChild.textContent = l.note;
   byId('tip').replaceChildren(...tips.map((key,i) => new Option(l.choices[i], key, false, key === options.tip)));
   if (receipt) {

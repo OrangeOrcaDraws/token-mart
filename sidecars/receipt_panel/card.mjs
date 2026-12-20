@@ -2,9 +2,11 @@ import { labels, checkout } from './checkout.mjs';
 import { awards, common, themes } from './copy.mjs';
 
 const width = 440;
-const sans = 'system-ui, "PingFang SC", sans-serif';
-const mono = 'ui-monospace, Menlo, Consolas, monospace';
 const handwriting = {
+  ko: '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif',
+  'zh-Hant': '"Kaiti TC", "PingFang TC", "Microsoft JhengHei", sans-serif',
+  es: '"Bradley Hand", "Marker Felt", cursive',
+  'pt-BR': '"Bradley Hand", "Marker Felt", cursive',
   en: '"Bradley Hand", "Marker Felt", "Chalkboard SE", cursive',
   zh: '"HanziPen SC", "Kaiti SC", STKaiti, "PingFang SC", cursive',
   ja: 'Klee, "Hiragino Maru Gothic ProN", YuGothic, cursive',
@@ -52,9 +54,9 @@ export function receiptView(data, { theme, lang, ownerName: name, covered, tip, 
   }).format(data.latest);
   const allUnpriced = !data.pricedCount;
   if (allUnpriced && data.totalTokens) {
-    t.models = {en:'Model',zh:'模型',ja:'モデル'}[lang];
+    t.models = {'zh-Hant':'模型',ko:'모델',es:'Modelo','pt-BR':'Modelo',en:'Model',zh:'模型',ja:'モデル'}[lang];
     t.amount = 'Token';
-    t.coupon = {en:'Cached tokens',zh:'缓存读取 Token',ja:'キャッシュ読込トークン'}[lang];
+    t.coupon = {'zh-Hant':'快取讀取 Token',ko:'캐시 토큰',es:'Tokens en caché','pt-BR':'Tokens em cache',en:'Cached tokens',zh:'缓存读取 Token',ja:'キャッシュ読込トークン'}[lang];
   }
   const signature = ownerName(name).trim();
   const reviews = data.models.filter(m => m.autoReview);
@@ -70,7 +72,7 @@ export function receiptView(data, { theme, lang, ownerName: name, covered, tip, 
     }
   }
   rows = [...rows,...reviews];
-  const unknown = {zh:'未识别模型',en:'Unidentified model',ja:'未識別モデル'}[lang];
+  const unknown = {zh:'未识别模型','zh-Hant':'未識別模型',ko:'알 수 없는 모델',es:'Modelo desconocido','pt-BR':'Modelo desconhecido',en:'Unidentified model',ja:'未識別モデル'}[lang];
   let anonymousIndex = 0;
   const payment = covered && data.totalTokens > 0 ? t.paid : '';
   return {
@@ -80,7 +82,7 @@ export function receiptView(data, { theme, lang, ownerName: name, covered, tip, 
     range,
     total: count(data.totalTokens),
     models: rows.map((model) => ({
-      name: model.autoReview ? {zh:'Codex 自动审查',en:'Codex Auto-review',ja:'Codex 自動レビュー'}[lang] : model.name ?? (unknown + ' ' + ++anonymousIndex),
+      name: model.autoReview ? {zh:'Codex 自动审查','zh-Hant':'Codex 自動審查',ko:'Codex 자동 검토',es:'Revisión de Codex','pt-BR':'Revisão do Codex',en:'Codex Auto-review',ja:'Codex 自動レビュー'}[lang] : model.name ?? (unknown + ' ' + ++anonymousIndex),
       tokens: count(model.tokens),
       amount: model.unpriced ? (model.costUsd ? money(model.costUsd) + ' + ?' : ui.unpriced) : money(model.costUsd),
     })),
@@ -120,6 +122,8 @@ export function drawCard(canvas, data, settings, avatar, v = receiptView(data, s
   const left = journal ? 52 : 32;
   const right = 406;
   const content = right - left;
+  const sans = lang==='zh-Hant' ? '"PingFang TC", "Microsoft JhengHei", sans-serif' : lang==='ko' ? handwriting.ko : 'system-ui, "PingFang SC", sans-serif';
+  const mono = 'ui-monospace, Menlo, Consolas, monospace, '+sans;
   const display = journal ? handwriting[lang] : shop ? mono : sans;
   const body = shop ? mono : sans;
   const list = (journal ? 248 : 236) + (data.annual ? 41 : 22);
@@ -144,12 +148,18 @@ export function drawCard(canvas, data, settings, avatar, v = receiptView(data, s
   }
   function text(value, x, y, { size = 13, weight = 500, color = p.ink, align = 'left', face = body, max = content } = {}) {
     g.font = `${weight} ${size}px ${face}`;
+    // Prefer a smaller font over squeezing long localized headings.
+    const measured = g.measureText(String(value)).width;
+    if (measured > max && size >= 18) {
+      const fit = Math.max(Math.floor(size * .7), Math.floor(size * max / measured));
+      g.font = `${weight} ${fit}px ${face}`;
+    }
     g.fillStyle = color;
     g.textAlign = align;
     g.fillText(value, x, y, max);
   }
   function pair(label, value, y, options = {}) {
-    text(label, left + (options.inset ?? 0), y, { ...options, max: content - (options.space ?? 137) });
+    text(label, left + (options.inset ?? 0), y, { ...options, max: content - (options.space ?? 137) - 2*(options.inset ?? 0) });
     text(value, right - (options.inset ?? 0), y, { ...options, align: 'right', max: (options.space ?? 137) - 6 });
   }
   function rule(y, strong = false) {
@@ -283,7 +293,7 @@ export function drawCard(canvas, data, settings, avatar, v = receiptView(data, s
   box(left - 5, checkout, content + 10, boxHeight, shop ? 0 : 8, p.soft);
   pair(t.value, v.cost, checkout + 25, { size: 18, weight: 850, inset: 7 });
   if (v.paid) {
-    const amount = '$0.00';
+    const amount = v.payment.match(/(?:US)?\$\s*0[.,]00$/u)?.[0] ?? '$0.00';
     pair(v.payment.slice(0, -amount.length).trimEnd(), amount, checkout + 49, { size: 15, weight: 850, color: p.accent, inset: 7 });
   }
   if (v.tip) pair(v.tipLabel, v.tip, checkout + boxHeight - 13, { size: 14, weight: 750, color:p.accent, inset:7 });
@@ -334,8 +344,9 @@ export function drawCard(canvas, data, settings, avatar, v = receiptView(data, s
       text(ui.character, bubble + 12, top + 22, { size: 12, weight: 850, color: p.accent });
       const max = right - bubble - 24;
       g.font = `500 13px ${sans}`;
-      const parts = lang === 'en' ? award.comment.split(' ') : [...award.comment];
-      const delimiter = lang === 'en' ? ' ' : '';
+      const spaced = ['en','es','pt-BR','ko'].includes(lang);
+      const parts = spaced ? award.comment.split(' ') : [...award.comment];
+      const delimiter = spaced ? ' ' : '';
       let line = parts[0];
       let index = 1;
       for (; index < parts.length; index++) {
@@ -343,7 +354,7 @@ export function drawCard(canvas, data, settings, avatar, v = receiptView(data, s
         if (g.measureText(candidate).width > max) break;
         line = candidate;
       }
-      if (lang !== 'en' && index < parts.length) {
+      if (!spaced && index < parts.length) {
         index = Math.min(index, Math.ceil(parts.length/2));
         while (index > 1 && /^[。！？，、…」】]/u.test(parts[index])) index--;
         line = parts.slice(0,index).join('');
