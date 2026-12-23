@@ -1,6 +1,6 @@
 # Token Mart · English
 
-[README](../README.md) · [ZIP](https://github.com/OrangeOrcaDraws/token-mart/releases/download/v4.6/token-mart-v4.6.zip)
+[README](../README.md) · [ZIP](https://github.com/OrangeOrcaDraws/token-mart/releases/download/v4.7/token-mart-v4.7.zip)
 
 ## Install
 

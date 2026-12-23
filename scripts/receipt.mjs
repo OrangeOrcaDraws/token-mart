@@ -12,7 +12,7 @@ import { aggregateReceipt } from '../sidecars/receipt_panel/receipt.mjs';
 import { tips } from '../sidecars/receipt_panel/checkout.mjs';
 import { receiptText } from '../sidecars/receipt_panel/card.mjs';
 
-const strings='source range lang theme tip cashier name comment out chrome as-of rates'.split(' ');
+const strings='source range lang theme tip cashier holiday name comment out chrome as-of rates'.split(' ');
 const switches='audit menu no-comment summary full covered html-only help'.split(' ');
 const {values:v}=parseArgs({options:Object.fromEntries([...strings,...switches].map(k=>[k,{type:strings.includes(k)?'string':'boolean'}]))});
 if(v.menu){
@@ -22,7 +22,7 @@ if(v.menu){
 }
 if(v['no-comment'] && v.comment)throw Error('Choose either --comment or --no-comment');
 if(v.help){
- console.log('node scripts/receipt.mjs --source '+sources.join('|')+' --range today|7d|30d|session|ytd|YYYY --lang en|zh|zh-Hant|ja|ko|es|pt-BR --theme konbini|journal|midnight --cashier auto|Gemini|GPT|Claude|DeepSeek|off --tip '+tips.slice(1).join('|')+' --name NAME --comment LINE --no-comment --menu --audit --rates JSON --as-of ISO_TIMESTAMP --full --covered --summary --html-only --out FOLDER');
+ console.log('node scripts/receipt.mjs --source '+sources.join('|')+' --range today|7d|30d|session|ytd|YYYY --lang en|zh|zh-Hant|ja|ko|es|pt-BR --theme konbini|journal|midnight --cashier auto|Gemini|GPT|Claude|DeepSeek|Grok|Qwen|off --holiday auto|xmas|none --tip '+tips.slice(1).join('|')+' --name NAME --comment LINE --no-comment --menu --audit --rates JSON --as-of ISO_TIMESTAMP --full --covered --summary --html-only --out FOLDER');
  process.exit();
 }
 function pick(value,choices) {
@@ -34,7 +34,8 @@ const range=v.range||'today';
 const lang=pick(v.lang||'en',['en','zh','zh-Hant','ja','ko','es','pt-BR']);
 const theme=pick(v.theme||'konbini',['konbini','journal','midnight']);
 const tip=pick(v.tip||'',tips);
-const cashier=pick(v.cashier||'auto',['auto','Gemini','GPT','Claude','DeepSeek','off']);
+const cashier=pick(v.cashier||'auto',['auto','Gemini','GPT','Claude','DeepSeek','Grok','Qwen','off']);
+const holiday=pick(v.holiday||'auto',['auto','xmas','none']);
 const comment=v.comment?.replace(/\s+/g,' ').trim();
 if(comment && [...comment].length>(['en','es','pt-BR'].includes(lang)?54:26))throw Error('Shorten the cashier line');
 const now = v['as-of'] ? Date.parse(v['as-of']) : Date.now();
@@ -66,10 +67,10 @@ if (missing.size) console.error('Unpriced tokens:',JSON.stringify(Object.fromEnt
 if(!data.totalTokens)throw Error('No usage in this range. Recorded previous years: '+data.years.join(', '));
 const brand=source.replace('-',' ').toUpperCase()+(source==='claude'?' CODE':'');
 const leader=data.models.filter(m=>m.name && !m.autoReview)
-  .sort((a,b)=>b.tokens-a.tokens)[0]?.name.split(' ')[0];
+  .sort((a,b)=>(b.costUsd-a.costUsd)||(b.tokens-a.tokens))[0]?.name.split(' ')[0];
 const fallback={codex:'GPT',claude:'Claude',deepseek:'DeepSeek',antigravity:'Gemini','gemini-cli':'Gemini'};
-const character=cashier==='auto'?(['GPT','Claude','DeepSeek','Gemini'].includes(leader)?leader:fallback[source]):cashier;
-const settings={brand,theme,lang,tip,ownerName:v.name,compact:!v.full,noComment:!!v['no-comment'],covered:!!v.covered,comment,
+const character=cashier==='auto'?(['GPT','Claude','DeepSeek','Gemini','Grok','Qwen'].includes(leader)?leader:fallback[source]):cashier;
+const settings={brand,theme,lang,tip,holiday,ownerName:v.name,compact:!v.full,noComment:!!v['no-comment'],covered:!!v.covered,comment,
   cashier:character,character:!!character&&character!=='off'};
 const text=receiptText(data,settings).join('\n');
 if(v.summary){console.log(text);process.exit();}

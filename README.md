@@ -10,7 +10,7 @@ Ask for a token receipt directly in chat. Print a **Konbini** receipt, tape a pa
 
 These three examples use the same simulated data.
 
-[Download token-mart v4.6 (ZIP)](https://github.com/OrangeOrcaDraws/token-mart/releases/download/v4.6/token-mart-v4.6.zip)
+[Download token-mart v4.7 (ZIP)](https://github.com/OrangeOrcaDraws/token-mart/releases/download/v4.7/token-mart-v4.7.zip)
 
 ## Make a receipt in chat
 
@@ -37,7 +37,7 @@ node scripts/receipt.mjs --source antigravity --lang zh --range ytd --theme jour
 node scripts/receipt.mjs --help
 ```
 
-The renderer outputs PNG, standalone HTML and text to ~/Downloads/TokenMart or --out. Pass --chrome for a custom executable. With --html-only or without Chrome, open the offline HTML to save. All sources use the same compact layout. Rank recognized versions by their total estimated API cost over the selected period, highest first, before rounding. Compact shows the top three and folds remaining versions, unidentified entries and unpriced usage into Other Models. Full shows every version in the same order, followed by unpriced entries. If no prices exist, show token counts without a cost ranking. Show auto-review separately at the end when present. Skip empty rows. Use --full for all individual versions and separately numbered anonymous entries. Both layouts use the same totals and estimates. Use --as-of with an ISO timestamp to reproduce a cutoff from local records. Auto cashier follows the highest-volume recognized model. Override with --cashier. The brand always identifies the data source.
+The renderer outputs PNG, standalone HTML and text to ~/Downloads/TokenMart or --out. Pass --chrome for a custom executable. With --html-only or without Chrome, open the offline HTML to save. All sources use the same compact layout. Rank recognized versions by their total estimated API cost over the selected period, highest first, before rounding. Compact shows the top three and folds remaining versions, unidentified entries and unpriced usage into Other Models. Full shows every version in the same order, followed by unpriced entries. If no prices exist, show token counts without a cost ranking. Show auto-review separately at the end when present. Skip empty rows. Use --full for all individual versions and separately numbered anonymous entries. Both layouts use the same totals and estimates. Use --as-of with an ISO timestamp to reproduce a cutoff from local records. Auto cashier follows the highest-estimated-cost recognized model (GPT, Claude, Gemini, DeepSeek, Grok, Qwen). Override with --cashier. Festive Christmas editions activate automatically during Dec 15–31 (override with --holiday auto|xmas|none). The brand always identifies the data source.
 
 | Source | Local evidence |
 | --- | --- |
